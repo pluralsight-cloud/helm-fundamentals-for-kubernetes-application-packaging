@@ -1,0 +1,28 @@
+# Prod overrides. Pass with: -f env/values-prod.yaml
+# No password here on purpose: supply it at install time, e.g.
+#   --set postgres.auth.password=$PGPASS      (or use postgres.auth.existingSecret)
+replicaCount: 3
+
+config:
+  appEnv: production
+
+image:
+  pullPolicy: Always
+
+ingress:
+  enabled: true
+  className: nginx
+  host: incident-tracker.example.com
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 1m
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 128Mi
+  limits:
+    memory: 256Mi
+
+postgres:
+  persistence:
+    size: 10Gi

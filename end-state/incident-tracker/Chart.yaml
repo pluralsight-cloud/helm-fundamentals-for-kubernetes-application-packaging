@@ -1,0 +1,23 @@
+apiVersion: v2
+name: incident-tracker
+description: Incident tracker API (PostgREST) with an optional bundled Postgres subchart
+type: application
+# Chart version = packaging version. Bump when templates or values change.
+version: 0.2.0
+# appVersion = the PostgREST version. Also the default image tag. Keep it quoted.
+appVersion: "v12.2.3"
+kubeVersion: ">=1.30.0-0"
+keywords:
+  - incident-tracker
+  - postgrest
+  - course-demo
+home: https://example.com/incident-tracker
+sources:
+  - https://github.com/PostgREST/postgrest
+maintainers:
+  - name: Course Instructor
+dependencies:
+  - name: postgres
+    version: 0.1.0
+    repository: file://charts/postgres
+    condition: postgres.enabled

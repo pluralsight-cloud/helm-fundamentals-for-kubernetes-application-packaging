@@ -1,0 +1,42 @@
+# Recording and drafting workspaces (root only)
+/helm/
+/draft/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+.DocumentRevisions-V100
+.TemporaryItems
+
+# Editors and IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Secrets and cluster access
+*.kubeconfig
+kubeconfig*
+helm-course.conf
+admin.conf
+.env
+.env.*
+*.pem
+*.key
+
+# Helm build output
+# (charts/*.tgz is intentionally kept; Chart.lock and the packaged postgres subchart are part of the end state)
+/*.tgz
+/packaged/
+**/charts/*.tgz
+
+# Logs and temp files
+*.log
+*.tmp
+*.bak

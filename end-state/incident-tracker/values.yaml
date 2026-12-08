@@ -1,0 +1,83 @@
+# Safe defaults that render without edits, except the database password,
+# which is required (see postgres.auth.password). Environment-specific
+# overrides live OUTSIDE the chart in ../env/ and are passed with -f.
+
+replicaCount: 2
+nameOverride: ""
+fullnameOverride: ""
+
+image:
+  repository: postgrest/postgrest
+  tag: ""                       # empty -> .Chart.AppVersion
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80                      # targetPort stays the named port "http" (3000)
+
+ingress:
+  enabled: false                # no ingress controller in the course cluster
+  className: ""                 # e.g. nginx; empty = cluster default class
+  host: incident-tracker.example.local
+  path: /
+  pathType: Prefix
+  annotations: {}
+
+config:                         # rendered into the ConfigMap
+  appEnv: development
+  dbSchemas: public
+  dbAnonRole: web_anon
+  adminServerPort: "3001"
+
+extraConfig: {}                 # extra ConfigMap keys, e.g. { FEATURE_X: "on" }
+extraEnv: {}                    # extra container env vars, e.g. { LOG_LEVEL: info }
+
+database:                       # how the app finds Postgres
+  host: ""                      # empty + postgres.enabled -> "<release>-postgres"
+  port: 5432
+  name: incident_tracker        # keep in sync with postgres.auth.database
+  existingSecret: ""            # empty + postgres.enabled -> "<release>-postgres-credentials"
+  usernameKey: username
+  passwordKey: password
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 128Mi
+
+# Optional post-install/upgrade smoke test Job (lesson 6.3). Off by default.
+hooks:
+  smoke:
+    enabled: false
+    image: curlimages/curl:8.11.1
+    command: ""                 # empty -> curl -sf http://<fullname>:<port>/notes
+    deletePolicy: before-hook-creation,hook-succeeded
+
+# Values passed to the postgres subchart (charts/postgres)
+postgres:
+  enabled: true
+  auth:
+    username: tracker_app
+    password: ""                # REQUIRED at install. URL-safe characters only (used in a URI).
+    existingSecret: ""
+    database: incident_tracker
+  persistence:
+    size: 1Gi
+    storageClass: ""            # empty = cluster default StorageClass
+  initdb:
+    scripts:
+      init.sql: |
+        create table notes (
+          id         serial primary key,
+          service    text not null,
+          severity   text not null check (severity in ('info', 'minor', 'major', 'critical')),
+          title      text not null,
+          message    text not null default '',
+          created_at timestamptz not null default now()
+        );
+        create role web_anon nologin;
+        grant usage on schema public to web_anon;
+        grant select, insert on notes to web_anon;
+        grant usage on sequence notes_id_seq to web_anon;

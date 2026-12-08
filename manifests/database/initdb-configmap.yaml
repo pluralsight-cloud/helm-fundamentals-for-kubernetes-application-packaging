@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-initdb
+  labels:
+    app.kubernetes.io/name: postgres
+    app.kubernetes.io/component: database
+data:
+  init.sql: |
+    create table notes (
+      id         serial primary key,
+      service    text not null,
+      severity   text not null check (severity in ('info', 'minor', 'major', 'critical')),
+      title      text not null,
+      message    text not null default '',
+      created_at timestamptz not null default now()
+    );
+    create role web_anon nologin;
+    grant usage on schema public to web_anon;
+    grant select, insert on notes to web_anon;
+    grant usage on sequence notes_id_seq to web_anon;

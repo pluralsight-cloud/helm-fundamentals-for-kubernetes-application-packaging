@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "incident-tracker.fullname" . }}
+  labels:
+    {{- include "incident-tracker.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "incident-tracker.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        # Roll the pods when the ConfigMap changes
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+      labels:
+        {{- include "incident-tracker.selectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: {{ .Chart.Name }}
+          image: "{{ required "image.repository is required" .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: {{ include "incident-tracker.fullname" . }}-config
+          env:
+            # $(VAR) references (Kubernetes, runtime) only see variables listed
+            # ABOVE them, so DB_USER/DB_PASSWORD must come before PGRST_DB_URI.
+            # Host, port and name are rendered by Helm (render time).
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "incident-tracker.dbSecretName" . }}
+                  key: {{ .Values.database.usernameKey }}
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "incident-tracker.dbSecretName" . }}
+                  key: {{ .Values.database.passwordKey }}
+            - name: PGRST_DB_URI
+              value: postgres://$(DB_USER):$(DB_PASSWORD)@{{ include "incident-tracker.dbHost" . }}:{{ .Values.database.port }}/{{ .Values.database.name }}
+            {{- range $name, $value := .Values.extraEnv }}
+            - name: {{ $name }}
+              value: {{ $value | quote }}
+            {{- end }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3001
+            initialDelaySeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /live
+              port: 3001
+            initialDelaySeconds: 10

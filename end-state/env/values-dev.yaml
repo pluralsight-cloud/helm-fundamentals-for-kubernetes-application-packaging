@@ -1,0 +1,20 @@
+# Dev overrides. Pass with: -f env/values-dev.yaml
+replicaCount: 1
+
+config:
+  appEnv: development
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 32Mi
+  limits:
+    memory: 96Mi
+
+postgres:
+  auth:
+    # DEMO ONLY. Never commit a real password. Letters/digits only (used in a URI).
+    password: demo-password-123
+  persistence:
+    size: 1Gi
+    # storageClass: local-path   # uncomment to pin a class; empty = cluster default
