@@ -1,7 +1,11 @@
-# Incident tracker: start state (plain Kubernetes manifests)
+# Incident tracker
+
+The demo application for Pluralsight's **Helm Fundamentals for Kubernetes** course.
 
 A small internal service where teams post short incident/status notes. A stateless REST API (PostgREST) stores them in Postgres and
 authenticates with credentials from a Kubernetes Secret.
+
+The following details the *starting state* of the application, provided as Kubernetes manifests. Throughout the course you will convert this application to a Helm package/chart.
 
 ```
 incident-tracker/manifests/
