@@ -1,0 +1,69 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "incident-tracker.fullname" . }}
+  labels:
+    {{- include "incident-tracker.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "incident-tracker.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "incident-tracker.selectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: {{ include "incident-tracker.name" . }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          ports:
+            - name: http
+              containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: {{ include "incident-tracker.fullname" . }}-config
+          env:
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-credentials
+                  key: username
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-credentials
+                  key: password
+            - name: DB_HOST_REF
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "incident-tracker.fullname" . }}-config
+                  key: DB_HOST
+            - name: DB_PORT_REF
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "incident-tracker.fullname" . }}-config
+                  key: DB_PORT
+            - name: DB_NAME_REF
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "incident-tracker.fullname" . }}-config
+                  key: DB_NAME
+            - name: PGRST_DB_URI
+              value: postgres://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST_REF):$(DB_PORT_REF)/$(DB_NAME_REF)
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3001
+            initialDelaySeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /live
+              port: 3001
+            initialDelaySeconds: 10

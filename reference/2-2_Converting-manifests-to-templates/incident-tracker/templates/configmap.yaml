@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-config
+  labels:
+    app.kubernetes.io/name: {{ .Chart.Name }}
+    app.kubernetes.io/component: api
+data:
+  DB_HOST: {{ .Values.config.dbHost | quote }}
+  DB_PORT: {{ .Values.config.dbPort | quote }}
+  DB_NAME: {{ .Values.config.dbName | quote }}
+  PGRST_DB_SCHEMAS: {{ .Values.config.dbSchemas | quote }}
+  PGRST_DB_ANON_ROLE: {{ .Values.config.dbAnonRole | quote }}
+  PGRST_ADMIN_SERVER_PORT: {{ .Values.config.adminServerPort | quote }}
+  APP_ENV: {{ .Values.config.appEnv | quote }}
