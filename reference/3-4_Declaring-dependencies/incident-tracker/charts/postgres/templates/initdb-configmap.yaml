@@ -1,0 +1,13 @@
+{{- if .Values.initdb.scripts }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "postgres.fullname" . }}-initdb
+  labels:
+    {{- include "postgres.labels" . | nindent 4 }}
+data:
+  {{- range $name, $sql := .Values.initdb.scripts }}
+  {{ $name }}: |
+    {{- $sql | nindent 4 }}
+  {{- end }}
+{{- end }}

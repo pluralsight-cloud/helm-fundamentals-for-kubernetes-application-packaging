@@ -1,0 +1,4 @@
+info: no user impact
+minor: small impact, workaround exists
+major: key feature degraded
+critical: service down
