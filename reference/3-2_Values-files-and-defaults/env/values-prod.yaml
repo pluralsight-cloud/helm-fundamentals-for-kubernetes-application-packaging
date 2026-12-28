@@ -1,0 +1,16 @@
+replicaCount: 3
+
+config:
+  appEnv: production
+
+ingress:
+  enabled: true
+  className: nginx
+  host: incident-tracker.example.com
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 128Mi
+  limits:
+    memory: 256Mi

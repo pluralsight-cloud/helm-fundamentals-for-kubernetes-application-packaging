@@ -1,0 +1,13 @@
+apiVersion: v2
+name: incident-tracker
+description: Incident tracker API
+type: application
+version: 0.1.0
+appVersion: "v12.2.3"
+kubeVersion: ">=1.30.0-0"
+keywords: [incident-tracker, postgrest, pluralsight, course-demo]
+home: https://github.com/pluralsight-cloud/helm-fundamentals-for-kubernetes-application-packaging
+sources:
+  - https://github.com/PostgREST/postgrest
+maintainers:
+  - name: Elle Krout / Pluralsight
